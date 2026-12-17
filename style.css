@@ -1,0 +1,314 @@
+:root {
+  color-scheme: light dark;
+  --bg-color: #ffffff;
+  --text-color: #202124;
+  --muted-text: #5f6368;
+  --tile-bg: #f1f3f4;
+  --tile-hover: rgba(32, 33, 36, 0.06);
+  --menu-hover: rgba(32, 33, 36, 0.12);
+  --modal-bg: #ffffff;
+  --input-bg: #ffffff;
+  --input-border: #dadce0;
+  --accent: #1a73e8;
+  --accent-text: #ffffff;
+  --accent-hover: rgba(26, 115, 232, 0.08);
+  --danger: #d93025;
+  --modal-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #383b43;
+    --text-color: #e8eaed;
+    --muted-text: #bdc1c6;
+    --tile-bg: #202124;
+    --tile-hover: rgba(255, 255, 255, 0.08);
+    --menu-hover: rgba(255, 255, 255, 0.15);
+    --modal-bg: #292a2d;
+    --input-bg: #202124;
+    --input-border: #5f6368;
+    --accent: #8ab4f8;
+    --accent-text: #202124;
+    --accent-hover: rgba(138, 180, 248, 0.1);
+    --danger: #f28b82;
+    --modal-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  padding: clamp(96px, 22vh, 230px) 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Brand Header */
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  user-select: none;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-hover);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-color);
+}
+
+.brand-subtitle {
+  font-size: 14px;
+  color: var(--muted-text);
+}
+
+/* Web Search Jump */
+.native-jump {
+  width: 100%;
+  max-width: 680px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--tile-bg);
+  border: 1px solid var(--input-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted-text);
+}
+
+.native-jump-link {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.native-jump-link:hover {
+  text-decoration: underline;
+}
+
+/* Shortcuts Grid: up to 10 per row, centered */
+.shortcuts-grid {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 8px;
+  margin-top: 8px;
+}
+
+.shortcut {
+  position: relative;
+  flex: 0 0 98px;
+  width: 98px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.shortcut:hover {
+  background: var(--tile-hover);
+}
+
+.shortcut-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--tile-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 22px;
+}
+
+.shortcut-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.shortcut-title {
+  font-size: 12px;
+  max-width: 84px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.menu-btn {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.shortcut:hover .menu-btn {
+  opacity: 1;
+}
+
+.menu-btn:hover {
+  background: var(--menu-hover);
+}
+
+.shortcut.dragging {
+  opacity: 0.45;
+}
+
+.shortcut.drag-over {
+  outline: 2px solid var(--accent);
+  border-radius: 12px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.modal {
+  width: 340px;
+  background: var(--modal-bg);
+  color: var(--text-color);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--modal-shadow);
+}
+
+.modal h3 {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted-text);
+}
+
+.modal input {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text-color);
+  outline: none;
+}
+
+.modal input:focus {
+  border-color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.modal-right {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  padding: 7px 14px;
+  border-radius: 18px;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--input-border);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+}

@@ -1,0 +1,143 @@
+:root {
+  color-scheme: light dark;
+  --bg-color: #ffffff;
+  --card-bg: #f8f9fa;
+  --text-color: #202124;
+  --muted-text: #5f6368;
+  --border-color: #dadce0;
+  --accent: #1a73e8;
+  --accent-text: #ffffff;
+  --accent-hover: rgba(26, 115, 232, 0.08);
+  --status-ok: #137333;
+  --status-err: #c5221f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #202124;
+    --card-bg: #292a2d;
+    --text-color: #e8eaed;
+    --muted-text: #bdc1c6;
+    --border-color: #5f6368;
+    --accent: #8ab4f8;
+    --accent-text: #202124;
+    --accent-hover: rgba(138, 180, 248, 0.12);
+    --status-ok: #81c995;
+    --status-err: #f28b82;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.options-container {
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.options-header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--muted-text);
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.card h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-desc {
+  font-size: 14px;
+  color: var(--muted-text);
+  line-height: 1.45;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn-primary,
+.btn-secondary {
+  padding: 9px 18px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn-primary:hover {
+  opacity: 0.92;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background: var(--accent-hover);
+}
+
+.status {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+
+.status.ok {
+  color: var(--status-ok);
+}
+
+.status.error {
+  color: var(--status-err);
+}
+
+.hidden {
+  display: none;
+}

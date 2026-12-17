@@ -1,0 +1,160 @@
+{
+  "extName": {
+    "message": "Your Shortcuts",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "A clean, customizable New Tab page with up to 30 shortcuts synced to a bookmark folder and JSON backup.",
+    "description": "Extension description for Chrome Web Store"
+  },
+  "newTabTitle": {
+    "message": "New Tab",
+    "description": "Page title for the new tab page"
+  },
+  "brandTitle": {
+    "message": "Your Shortcuts",
+    "description": "Main header title on the new tab page"
+  },
+  "brandSubtitle": {
+    "message": "Quick access to your favorite websites",
+    "description": "Subtitle under the brand title"
+  },
+  "webSearchAria": {
+    "message": "Open Google Search",
+    "description": "ARIA label for the web search link bar"
+  },
+  "webSearchText": {
+    "message": "Looking for web search?",
+    "description": "Prompt text next to the search link"
+  },
+  "webSearchBtn": {
+    "message": "Open Google Search →",
+    "description": "Button label to open Google Search"
+  },
+  "addShortcutTitle": {
+    "message": "Add shortcut",
+    "description": "Modal title and tile label for adding a shortcut"
+  },
+  "editShortcutTitle": {
+    "message": "Edit shortcut",
+    "description": "Modal title for editing a shortcut"
+  },
+  "editTooltip": {
+    "message": "Edit",
+    "description": "Tooltip for shortcut edit menu button"
+  },
+  "shortcutNameLabel": {
+    "message": "Name",
+    "description": "Label for shortcut name input"
+  },
+  "shortcutNamePlaceholder": {
+    "message": "e.g. YouTube",
+    "description": "Placeholder for shortcut name input"
+  },
+  "shortcutUrlLabel": {
+    "message": "URL",
+    "description": "Label for shortcut URL input"
+  },
+  "deleteBtn": {
+    "message": "Remove",
+    "description": "Delete shortcut button"
+  },
+  "cancelBtn": {
+    "message": "Cancel",
+    "description": "Cancel modal button"
+  },
+  "saveBtn": {
+    "message": "Save",
+    "description": "Save shortcut button"
+  },
+  "optionsTitle": {
+    "message": "Bookmark Folder Backup & Restore",
+    "description": "Options page title and main heading"
+  },
+  "optionsSubtitle": {
+    "message": "Export or import all bookmarks stored in your \"$FOLDER$\" folder.",
+    "description": "Subtitle explaining which bookmark folder is backed up",
+    "placeholders": {
+      "folder": {
+        "content": "$1",
+        "example": "Your Shortcuts"
+      }
+    }
+  },
+  "exportSectionTitle": {
+    "message": "Export",
+    "description": "Export section heading"
+  },
+  "exportDescription": {
+    "message": "Download a JSON backup of the bookmarks in your extension folder.",
+    "description": "Export section description"
+  },
+  "exportBtn": {
+    "message": "Export Bookmark Folder (.json)",
+    "description": "Button to export bookmark folder"
+  },
+  "exportSuccess": {
+    "message": "Exported $COUNT$ bookmark(s).",
+    "description": "Status message after exporting bookmarks",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "exportError": {
+    "message": "Export failed: $ERROR$",
+    "description": "Status message when export fails",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Permission denied"
+      }
+    }
+  },
+  "importSectionTitle": {
+    "message": "Import",
+    "description": "Import section heading"
+  },
+  "importDescription": {
+    "message": "Restore bookmarks from a previously exported JSON file.",
+    "description": "Import section description"
+  },
+  "replaceExisting": {
+    "message": "Replace existing bookmarks in the folder instead of merging",
+    "description": "Checkbox label to replace existing bookmarks on import"
+  },
+  "importBtn": {
+    "message": "Choose JSON File to Import",
+    "description": "Button/label to pick a JSON file for import"
+  },
+  "importSuccess": {
+    "message": "Imported $ADDED$ bookmark(s) ($SKIPPED$ duplicate(s) skipped).",
+    "description": "Status message after importing bookmarks",
+    "placeholders": {
+      "added": {
+        "content": "$1",
+        "example": "12"
+      },
+      "skipped": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "importInvalidFormat": {
+    "message": "Invalid backup file format. Expected a JSON file with a bookmarks list.",
+    "description": "Error message when imported JSON has invalid structure"
+  },
+  "importError": {
+    "message": "Import failed: $ERROR$",
+    "description": "Status message when import fails",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Unexpected token"
+      }
+    }
+  }
+}

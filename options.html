@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="optionsTitle">Bookmark Folder Backup &amp; Restore</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="options-container">
+    <header class="options-header">
+      <h1 data-i18n="optionsTitle">Bookmark Folder Backup &amp; Restore</h1>
+      <p id="optionsSubtitle" class="subtitle"></p>
+    </header>
+
+    <section class="card">
+      <h2 data-i18n="exportSectionTitle">Export</h2>
+      <p class="card-desc" data-i18n="exportDescription"></p>
+      <button type="button" id="exportBtn" class="btn-primary" data-i18n="exportBtn"></button>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="importSectionTitle">Import</h2>
+      <p class="card-desc" data-i18n="importDescription"></p>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="replaceExisting" />
+        <span data-i18n="replaceExisting"></span>
+      </label>
+
+      <div class="import-actions">
+        <button type="button" id="importBtn" class="btn-secondary" data-i18n="importBtn"></button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+      </div>
+    </section>
+
+    <p id="status" class="status hidden" role="status" aria-live="polite"></p>
+  </main>
+
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

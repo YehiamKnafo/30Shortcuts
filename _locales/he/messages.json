@@ -1,0 +1,160 @@
+{
+  "extName": {
+    "message": "הקיצורים שלך",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "דף כרטיסייה חדשה נקי ומותאם אישית עם עד 30 קיצורים מסונכרנים לתיקיית סימניות וגיבוי JSON.",
+    "description": "Extension description for Chrome Web Store"
+  },
+  "newTabTitle": {
+    "message": "כרטיסייה חדשה",
+    "description": "Page title for the new tab page"
+  },
+  "brandTitle": {
+    "message": "הקיצורים שלך",
+    "description": "Main header title on the new tab page"
+  },
+  "brandSubtitle": {
+    "message": "גישה מהירה לאתרים המועדפים שלך",
+    "description": "Subtitle under the brand title"
+  },
+  "webSearchAria": {
+    "message": "פתיחת חיפוש Google",
+    "description": "ARIA label for the web search link bar"
+  },
+  "webSearchText": {
+    "message": "מחפש חיפוש באינטרנט?",
+    "description": "Prompt text next to the search link"
+  },
+  "webSearchBtn": {
+    "message": "לפתיחת חיפוש Google ←",
+    "description": "Button label to open Google Search"
+  },
+  "addShortcutTitle": {
+    "message": "הוספת קיצור דרך",
+    "description": "Modal title and tile label for adding a shortcut"
+  },
+  "editShortcutTitle": {
+    "message": "עריכת קיצור דרך",
+    "description": "Modal title for editing a shortcut"
+  },
+  "editTooltip": {
+    "message": "עריכה",
+    "description": "Tooltip for shortcut edit menu button"
+  },
+  "shortcutNameLabel": {
+    "message": "שם",
+    "description": "Label for shortcut name input"
+  },
+  "shortcutNamePlaceholder": {
+    "message": "למשל: YouTube",
+    "description": "Placeholder for shortcut name input"
+  },
+  "shortcutUrlLabel": {
+    "message": "כתובת אתר (URL)",
+    "description": "Label for shortcut URL input"
+  },
+  "deleteBtn": {
+    "message": "מחק",
+    "description": "Delete shortcut button"
+  },
+  "cancelBtn": {
+    "message": "ביטול",
+    "description": "Cancel modal button"
+  },
+  "saveBtn": {
+    "message": "שמור",
+    "description": "Save shortcut button"
+  },
+  "optionsTitle": {
+    "message": "גיבוי ושחזור תיקיית הסימניות",
+    "description": "Options page title and main heading"
+  },
+  "optionsSubtitle": {
+    "message": "ייצוא או ייבוא של כל הסימניות השמורות בתיקייה \"$FOLDER$\".",
+    "description": "Subtitle explaining which bookmark folder is backed up",
+    "placeholders": {
+      "folder": {
+        "content": "$1",
+        "example": "Your Shortcuts"
+      }
+    }
+  },
+  "exportSectionTitle": {
+    "message": "ייצוא",
+    "description": "Export section heading"
+  },
+  "exportDescription": {
+    "message": "הורדת קובץ גיבוי בפורמט JSON של הסימניות בתיקיית התוסף.",
+    "description": "Export section description"
+  },
+  "exportBtn": {
+    "message": "ייצוא תיקיית סימניות (.json)",
+    "description": "Button to export bookmark folder"
+  },
+  "exportSuccess": {
+    "message": "יוצאו $COUNT$ סימניות.",
+    "description": "Status message after exporting bookmarks",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "exportError": {
+    "message": "הייצוא נכשל: $ERROR$",
+    "description": "Status message when export fails",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Permission denied"
+      }
+    }
+  },
+  "importSectionTitle": {
+    "message": "ייבוא",
+    "description": "Import section heading"
+  },
+  "importDescription": {
+    "message": "שחזור סימניות מקובץ JSON שיוצא בעבר.",
+    "description": "Import section description"
+  },
+  "replaceExisting": {
+    "message": "החלף סימניות קיימות בתיקייה במקום למזג",
+    "description": "Checkbox label to replace existing bookmarks on import"
+  },
+  "importBtn": {
+    "message": "בחר קובץ JSON לייבוא",
+    "description": "Button/label to pick a JSON file for import"
+  },
+  "importSuccess": {
+    "message": "יובאו $ADDED$ סימניות (דולגו $SKIPPED$ כפולות).",
+    "description": "Status message after importing bookmarks",
+    "placeholders": {
+      "added": {
+        "content": "$1",
+        "example": "12"
+      },
+      "skipped": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "importInvalidFormat": {
+    "message": "פורמט קובץ לא תקין. נדרש קובץ JSON המכיל רשימת סימניות.",
+    "description": "Error message when imported JSON has invalid structure"
+  },
+  "importError": {
+    "message": "הייבוא נכשל: $ERROR$",
+    "description": "Status message when import fails",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Unexpected token"
+      }
+    }
+  }
+}

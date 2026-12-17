@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="newTabTitle">New Tab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <!-- Brand Header -->
+    <header class="brand-header">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+            <rect x="3" y="3" width="11" height="11" rx="3.5" fill="currentColor" opacity="0.95" />
+            <rect x="18" y="3" width="11" height="11" rx="3.5" fill="currentColor" opacity="0.65" />
+            <rect x="3" y="18" width="11" height="11" rx="3.5" fill="currentColor" opacity="0.65" />
+            <rect x="18" y="18" width="11" height="11" rx="3.5" fill="currentColor" opacity="0.95" />
+          </svg>
+        </div>
+        <h1 class="brand-title" data-i18n="brandTitle">Your Shortcuts</h1>
+      </div>
+      <p class="brand-subtitle" data-i18n="brandSubtitle">Quick access to your favorite websites</p>
+    </header>
+
+    <!-- Web Search Jump -->
+    <div class="native-jump" role="region" data-i18n-aria-label="webSearchAria" aria-label="Open Google Search">
+      <span class="native-jump-text" data-i18n="webSearchText">Looking for web search?</span>
+      <button type="button" class="native-jump-link" id="openNativeTabBtn" data-i18n="webSearchBtn">
+        Open Google Search →
+      </button>
+    </div>
+
+    <!-- Shortcuts Grid (up to 30, 10 per row, centered) -->
+    <section class="shortcuts-grid" id="shortcutsGrid"></section>
+  </main>
+
+  <!-- Add / Edit Shortcut Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle" data-i18n="addShortcutTitle">Add shortcut</h3>
+      <label>
+        <span data-i18n="shortcutNameLabel">Name</span>
+        <input type="text" id="shortcutName" data-i18n-placeholder="shortcutNamePlaceholder" placeholder="e.g. YouTube" />
+      </label>
+      <label>
+        <span data-i18n="shortcutUrlLabel">URL</span>
+        <input type="text" id="shortcutUrl" placeholder="https://youtube.com" dir="ltr" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger hidden" id="deleteBtn" data-i18n="deleteBtn">Remove</button>
+        <div class="modal-right">
+          <button type="button" class="btn-secondary" id="cancelBtn" data-i18n="cancelBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="saveBtn" data-i18n="saveBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>
