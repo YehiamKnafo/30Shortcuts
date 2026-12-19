@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "A clean, customizable New Tab page with up to 30 shortcuts synced to a bookmark folder and JSON backup.",
+    "message": "A clean, customizable New Tab page with up to 30 shortcuts, drag-and-drop support, and JSON backup.",
     "description": "Extension description for Chrome Web Store"
   },
   "newTabTitle": {

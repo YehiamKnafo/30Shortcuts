@@ -11,8 +11,7 @@
   },
   "permissions": [
     "storage",
-    "favicon",
-    "bookmarks"
+    "favicon"
   ],
   "options_ui": {
     "page": "options.html",

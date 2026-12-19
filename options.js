@@ -44,33 +44,6 @@ function normalizeValidHttpUrl(raw) {
   }
 }
 
-async function getOptionalBookmarkFolderItems() {
-  if (!chrome?.bookmarks) return [];
-  try {
-    const { bookmarkFolderId } = await chrome.storage.local.get("bookmarkFolderId");
-    let folderId = null;
-
-    if (bookmarkFolderId) {
-      try {
-        const [existing] = await chrome.bookmarks.get(bookmarkFolderId);
-        if (existing && !existing.url) folderId = existing.id;
-      } catch {}
-    }
-
-    if (!folderId) {
-      const matches = await chrome.bookmarks.search({ title: BOOKMARK_FOLDER_TITLE });
-      const folder = matches.find((n) => !n.url);
-      if (folder) folderId = folder.id;
-    }
-
-    if (!folderId) return [];
-    const [tree] = await chrome.bookmarks.getSubTree(folderId);
-    return flattenBookmarkNodes(tree?.children || []);
-  } catch {
-    return [];
-  }
-}
-
 exportBtn.addEventListener("click", async () => {
   try {
     const { shortcuts = [], shortcutOrder = [] } = await chrome.storage.local.get([
@@ -78,11 +51,10 @@ exportBtn.addEventListener("click", async () => {
       "shortcutOrder"
     ]);
 
-    const folderItems = await getOptionalBookmarkFolderItems();
     const seen = new Set();
     const merged = [];
 
-    for (const item of [...(Array.isArray(shortcuts) ? shortcuts : []), ...folderItems]) {
+    for (const item of Array.isArray(shortcuts) ? shortcuts : []) {
       const url = normalizeValidHttpUrl(item?.url);
       const key = urlKey(url);
       if (!url || !key || seen.has(key)) continue;

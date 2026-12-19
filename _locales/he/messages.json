@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "דף כרטיסייה חדשה נקי ומותאם אישית עם עד 30 קיצורים מסונכרנים לתיקיית סימניות וגיבוי JSON.",
+    "message": "דף כרטיסייה חדשה נקי ומותאם אישית עם עד 30 קיצורים, תמיכה בגרירה ושחרור וגיבוי JSON.",
     "description": "Extension description for Chrome Web Store"
   },
   "newTabTitle": {

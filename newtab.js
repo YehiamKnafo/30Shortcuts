@@ -187,31 +187,38 @@ saveBtn.addEventListener("click", async () => {
 
   if (editingIndex === null) {
     if (shortcuts.length < MAX_SHORTCUTS) {
-      const item = { id: `man_${Date.now()}`, name, url, source: "manual" };
+      const item = { id: `man_${Date.now()}`, name, url };
       manualShortcuts.push(item);
-      chrome.storage.local.set({ shortcuts: manualShortcuts });
-      rebuildShortcutsGrid();
+      await chrome.storage.local.set({ shortcuts: manualShortcuts });
+      await rebuildShortcutsGrid();
     }
   } else {
     const current = shortcuts[editingIndex];
-    if (current?.source === "bookmark" && chrome?.bookmarks) {
-      const bookmarkId = String(current.id).replace(/^bm_/, "");
-      await chrome.bookmarks.update(bookmarkId, { title: name, url });
-      await refreshBookmarkShortcuts();
-      rebuildShortcutsGrid();
+    const oldKey = urlKey(current?.url);
+    const newKey = urlKey(url);
+    const updated = {
+      id: current?.id || `man_${Date.now()}`,
+      name,
+      url
+    };
+
+    const existingIdx = manualShortcuts.findIndex(
+      (m) => (current?.id && m.id === current.id) || urlKey(m.url) === oldKey
+    );
+    if (existingIdx !== -1) {
+      manualShortcuts[existingIdx] = updated;
     } else {
-      manualShortcuts = manualShortcuts.filter(
-        (m) => m.id !== current?.id && urlKey(m.url) !== urlKey(current?.url)
-      );
-      manualShortcuts.push({
-        id: current?.id || `man_${Date.now()}`,
-        name,
-        url,
-        source: "manual"
-      });
-      chrome.storage.local.set({ shortcuts: manualShortcuts });
-      rebuildShortcutsGrid();
+      manualShortcuts.push(updated);
     }
+
+    if (oldKey !== newKey) {
+      const { shortcutOrder = [] } = await chrome.storage.local.get("shortcutOrder");
+      const nextOrder = shortcutOrder.map((k) => (k === oldKey ? newKey : k));
+      await chrome.storage.local.set({ shortcuts: manualShortcuts, shortcutOrder: nextOrder });
+    } else {
+      await chrome.storage.local.set({ shortcuts: manualShortcuts });
+    }
+    await rebuildShortcutsGrid();
   }
 
   closeModal();
@@ -224,23 +231,12 @@ deleteBtn.addEventListener("click", async () => {
   }
 
   const target = shortcuts[editingIndex];
-  if (target?.source === "bookmark" && chrome?.bookmarks) {
-    const bookmarkId = String(target.id).replace(/^bm_/, "");
-    try {
-      await chrome.bookmarks.remove(bookmarkId);
-    } catch {
-      // Already removed
-    }
-    await refreshBookmarkShortcuts();
-    rebuildShortcutsGrid();
-  } else {
-    const targetKey = urlKey(target?.url);
-    manualShortcuts = manualShortcuts.filter((m) =>
-      target?.id ? m.id !== target.id : urlKey(m.url) !== targetKey
-    );
-    chrome.storage.local.set({ shortcuts: manualShortcuts });
-    rebuildShortcutsGrid();
-  }
+  const targetKey = urlKey(target?.url);
+  manualShortcuts = manualShortcuts.filter((m) =>
+    target?.id ? m.id !== target.id : urlKey(m.url) !== targetKey
+  );
+  await chrome.storage.local.set({ shortcuts: manualShortcuts });
+  await rebuildShortcutsGrid();
 
   closeModal();
 });
@@ -250,41 +246,13 @@ modalBackdrop.addEventListener("click", (e) => {
   if (e.target === modalBackdrop) closeModal();
 });
 
-let bookmarkFolderId = null;
 let manualShortcuts = [];
-let bookmarkShortcuts = [];
-
-async function refreshBookmarkShortcuts() {
-  try {
-    const folderId = await getOrCreateBookmarkFolder();
-    bookmarkFolderId = folderId;
-    const children = await chrome.bookmarks.getChildren(folderId);
-    bookmarkShortcuts = children
-    .filter((node) => Boolean(node.url))
-    .map((node) => {
-      let fallback = node.url;
-      try {
-        fallback = new URL(node.url).hostname;
-      } catch {}
-      const label = (node.title && node.title.trim()) || fallback;
-      return {
-        id: `bm_${node.id}`,
-        title: label,
-        name: label,
-        url: node.url,
-        source: "bookmark"
-      };
-    });
-    } catch {
-      bookmarkShortcuts = [];
-    }
-  }
 
 async function rebuildShortcutsGrid(limit = 30) {
   const seen = new Set();
   const merged = [];
 
-  for (const item of [...manualShortcuts, ...bookmarkShortcuts]) {
+  for (const item of manualShortcuts) {
     const key = urlKey(item.url);
     if (!key || seen.has(key)) continue;
     seen.add(key);
@@ -295,27 +263,6 @@ async function rebuildShortcutsGrid(limit = 30) {
   render();
 }
 
-function bindBookmarkListeners() {
-  if (!chrome?.bookmarks) return;
-
-  const onChange = async () => {
-    if (isApplyingBookmarkMove) return;
-    await refreshBookmarkShortcuts();
-    await rebuildShortcutsGrid();
-  };
-
-  chrome.bookmarks.onCreated.addListener(onChange);
-  chrome.bookmarks.onChanged.addListener(onChange);
-  chrome.bookmarks.onMoved.addListener(onChange);
-  chrome.bookmarks.onRemoved.addListener(async (id) => {
-    if (id === bookmarkFolderId) {
-      bookmarkFolderId = null;
-      await chrome.storage.local.remove("bookmarkFolderId");
-    }
-    await onChange();
-  });
-}
-let isApplyingBookmarkMove = false;
 let draggedIndex = null;
 let suppressNextClick = false;
 
@@ -472,56 +419,24 @@ async function moveShortcut(fromIndex, toIndex) {
 
   shortcuts = next;
 
-  // Keep manualShortcuts aligned with the new order for manual items
   const manualMap = new Map(manualShortcuts.map((m) => [getItemKey(m), m]));
-  const reorderedManual = next
-    .filter((item) => item.source !== "bookmark")
-    .map((item) => manualMap.get(getItemKey(item)) || item);
+  const reorderedManual = next.map((item) => manualMap.get(getItemKey(item)) || item);
   for (const m of manualShortcuts) {
     if (!reorderedManual.some((r) => getItemKey(r) === getItemKey(m))) {
       reorderedManual.push(m);
     }
   }
   manualShortcuts = reorderedManual;
-  chrome.storage.local.set({ shortcuts: manualShortcuts });
-
+  await chrome.storage.local.set({ shortcuts: manualShortcuts });
   await saveShortcutOrder(shortcuts);
-
-  // Best-effort sync to Chrome bookmarks folder if a bookmark was moved
-  if (moved?.source === "bookmark" && bookmarkFolderId && chrome?.bookmarks) {
-    const bookmarkId = String(moved.id).replace(/^bm_/, "");
-    const bookmarkIndices = shortcuts
-      .map((item, idx) => (item.source === "bookmark" ? idx : -1))
-      .filter((idx) => idx !== -1);
-    const bmIndex = Math.max(0, bookmarkIndices.indexOf(toIndex));
-
-    isApplyingBookmarkMove = true;
-    try {
-      await chrome.bookmarks.move(bookmarkId, {
-        parentId: bookmarkFolderId,
-        index: bmIndex
-      });
-    } catch {
-      // Ignore if move isn't allowed or already synced
-    } finally {
-      setTimeout(() => {
-        isApplyingBookmarkMove = false;
-      }, 150);
-    }
-  }
 
   render();
 }
 
 // Load saved shortcuts & preferences
 chrome.storage.local.get(["shortcuts"], async (res) => {
-  manualShortcuts = Array.isArray(res.shortcuts)
-    ? res.shortcuts.map((item) => ({ ...item, source: "manual" }))
-    : [];
-
-  await refreshBookmarkShortcuts();
-  rebuildShortcutsGrid();
-  bindBookmarkListeners();
+  manualShortcuts = Array.isArray(res.shortcuts) ? res.shortcuts : [];
+  await rebuildShortcutsGrid();
 });
 
 chrome.storage?.onChanged?.addListener((changes, areaName) => {
@@ -530,7 +445,7 @@ chrome.storage?.onChanged?.addListener((changes, areaName) => {
 
   if (changes.shortcuts) {
     manualShortcuts = Array.isArray(changes.shortcuts.newValue)
-      ? changes.shortcuts.newValue.map((item) => ({ ...item, source: "manual" }))
+      ? changes.shortcuts.newValue
       : [];
   }
   rebuildShortcutsGrid();
