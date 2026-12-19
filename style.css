@@ -81,12 +81,15 @@ body {
 .brand-icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: var(--accent-hover);
-  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.brand-icon img {
+  width: 44px;
+  height: 44px;
+  display: block;
 }
 
 .brand-title {
