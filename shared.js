@@ -1,4 +1,4 @@
-const BOOKMARK_FOLDER_TITLE = "Your Shortcuts";
+const BOOKMARK_FOLDER_TITLE = "30Shortcuts";
 
 function urlKey(url) {
   return String(url || "").trim().replace(/\/+$/, "").toLowerCase();

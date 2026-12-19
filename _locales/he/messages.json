@@ -77,7 +77,7 @@
     "placeholders": {
       "folder": {
         "content": "$1",
-        "example": "Your Shortcuts"
+        "example": "30Shortcuts"
       }
     }
   },
