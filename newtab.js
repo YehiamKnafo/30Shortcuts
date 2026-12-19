@@ -62,9 +62,16 @@ a.addEventListener("dragstart", (e) => {
 });
 
 a.addEventListener("dragover", (e) => {
-  e.preventDefault();
-  if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-  if (draggedIndex !== null && draggedIndex !== index) {
+  if (draggedIndex !== null) {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+    if (draggedIndex !== index) {
+      a.classList.add("drag-over");
+    }
+  } else if (hasExternalUrlDrag(e.dataTransfer)) {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    grid.classList.add("external-drag-over");
     a.classList.add("drag-over");
   }
 });
@@ -76,17 +83,29 @@ a.addEventListener("dragleave", () => {
 a.addEventListener("drop", async (e) => {
   e.preventDefault();
   a.classList.remove("drag-over");
-  const from = draggedIndex ?? Number(e.dataTransfer?.getData("text/plain"));
-  draggedIndex = null;
-  suppressNextClick = true;
-  setTimeout(() => {
-    suppressNextClick = false;
-  }, 0);
-  await moveShortcut(from, index);
+  grid.classList.remove("external-drag-over");
+
+  if (draggedIndex !== null) {
+    const from = draggedIndex;
+    draggedIndex = null;
+    suppressNextClick = true;
+    setTimeout(() => {
+      suppressNextClick = false;
+    }, 0);
+    await moveShortcut(from, index);
+    return;
+  }
+
+  e.stopPropagation();
+  const dropped = extractDroppedWebsite(e.dataTransfer);
+  if (dropped) {
+    await addDroppedShortcut(dropped, index);
+  }
 });
 
 a.addEventListener("dragend", () => {
   draggedIndex = null;
+  grid.classList.remove("external-drag-over");
   grid.querySelectorAll(".drag-over, .dragging").forEach((el) => {
     el.classList.remove("drag-over", "dragging");
   });
@@ -300,6 +319,130 @@ let isApplyingBookmarkMove = false;
 let draggedIndex = null;
 let suppressNextClick = false;
 
+function hasExternalUrlDrag(dataTransfer) {
+  if (!dataTransfer || draggedIndex !== null) return false;
+  const types = Array.from(dataTransfer.types || []);
+  return (
+    types.includes("text/uri-list") ||
+    types.includes("text/x-moz-url") ||
+    types.includes("text/plain")
+  );
+}
+
+function extractDroppedWebsite(dataTransfer) {
+  if (!dataTransfer) return null;
+
+  let rawUrl = "";
+  let title = "";
+
+  const mozUrl = dataTransfer.getData("text/x-moz-url");
+  if (mozUrl) {
+    const parts = mozUrl.split(/\r?\n/);
+    rawUrl = (parts[0] || "").trim();
+    title = (parts[1] || "").trim();
+  }
+
+  if (!rawUrl) {
+    const uriList = dataTransfer.getData("text/uri-list");
+    if (uriList) {
+      const firstUri = uriList
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find((line) => line && !line.startsWith("#"));
+      if (firstUri) rawUrl = firstUri;
+    }
+  }
+
+  if (!rawUrl) {
+    const plain = (dataTransfer.getData("text/plain") || "").trim();
+    if (/^https?:\/\//i.test(plain)) {
+      rawUrl = plain;
+    }
+  }
+
+  if (!rawUrl) return null;
+
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return null;
+  }
+
+  if (!title) {
+    const html = dataTransfer.getData("text/html");
+    if (html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const anchor = doc.querySelector("a[href]");
+      const anchorText = anchor?.textContent?.trim();
+      if (anchorText && !/^https?:\/\//i.test(anchorText)) {
+        title = anchorText;
+      }
+    }
+  }
+
+  if (!title) {
+    title = parsed.hostname.replace(/^www\./i, "") || parsed.href;
+  }
+
+  return { name: title, url: parsed.href };
+}
+
+async function addDroppedShortcut(dropped, insertAt = null) {
+  if (!dropped || shortcuts.length >= MAX_SHORTCUTS) return;
+
+  const key = urlKey(dropped.url);
+  if (!key || shortcuts.some((item) => urlKey(item.url) === key)) return;
+
+  const item = {
+    id: `man_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: dropped.name,
+    url: dropped.url,
+    source: "manual"
+  };
+
+  manualShortcuts.push(item);
+
+  if (insertAt !== null && insertAt >= 0 && insertAt <= shortcuts.length) {
+    const nextOrder = shortcuts.map(getItemKey).filter(Boolean);
+    nextOrder.splice(insertAt, 0, key);
+    await chrome.storage.local.set({
+      shortcuts: manualShortcuts,
+      shortcutOrder: nextOrder
+    });
+  } else {
+    await chrome.storage.local.set({ shortcuts: manualShortcuts });
+  }
+
+  await rebuildShortcutsGrid();
+}
+
+grid.addEventListener("dragover", (e) => {
+  if (!hasExternalUrlDrag(e.dataTransfer)) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+  grid.classList.add("external-drag-over");
+});
+
+grid.addEventListener("dragleave", (e) => {
+  if (!grid.contains(e.relatedTarget)) {
+    grid.classList.remove("external-drag-over");
+  }
+});
+
+grid.addEventListener("drop", async (e) => {
+  if (draggedIndex !== null) return;
+  const dropped = extractDroppedWebsite(e.dataTransfer);
+  grid.classList.remove("external-drag-over");
+  if (!dropped) return;
+  e.preventDefault();
+  await addDroppedShortcut(dropped);
+});
+
 function getItemKey(item) {
   return urlKey(item?.url);
 }
@@ -307,18 +450,6 @@ function getItemKey(item) {
 async function saveShortcutOrder(orderedItems) {
   const order = orderedItems.map(getItemKey).filter(Boolean);
   await chrome.storage.local.set({ shortcutOrder: order });
-}
-
-function applySavedOrder(items, order) {
-  if (!Array.isArray(order) || order.length === 0) return items;
-  const rank = new Map(order.map((key, idx) => [key, idx]));
-
-  return [...items].sort((a, b) => {
-    const ra = rank.has(getItemKey(a)) ? rank.get(getItemKey(a)) : Number.MAX_SAFE_INTEGER;
-    const rb = rank.has(getItemKey(b)) ? rank.get(getItemKey(b)) : Number.MAX_SAFE_INTEGER;
-    if (ra !== rb) return ra - rb;
-    return 0;
-  });
 }
 
 async function moveShortcut(fromIndex, toIndex) {
@@ -391,6 +522,18 @@ chrome.storage.local.get(["shortcuts"], async (res) => {
   await refreshBookmarkShortcuts();
   rebuildShortcutsGrid();
   bindBookmarkListeners();
+});
+
+chrome.storage?.onChanged?.addListener((changes, areaName) => {
+  if (areaName !== "local") return;
+  if (!changes.shortcuts && !changes.shortcutOrder) return;
+
+  if (changes.shortcuts) {
+    manualShortcuts = Array.isArray(changes.shortcuts.newValue)
+      ? changes.shortcuts.newValue.map((item) => ({ ...item, source: "manual" }))
+      : [];
+  }
+  rebuildShortcutsGrid();
 });
 
 document.getElementById("openNativeTabBtn")?.addEventListener("click", () => {

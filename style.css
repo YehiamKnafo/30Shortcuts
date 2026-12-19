@@ -137,11 +137,21 @@ body {
 /* Shortcuts Grid: up to 10 per row, centered */
 .shortcuts-grid {
   width: 100%;
+  min-height: 136px;
+  padding: 12px 0;
+  border: 2px dashed transparent;
+  border-radius: 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px 8px;
   margin-top: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.shortcuts-grid.external-drag-over {
+  border-color: var(--accent);
+  background: var(--accent-hover);
 }
 
 .shortcut {

@@ -2,7 +2,7 @@ applyI18n();
 
 const subtitleEl = document.getElementById("optionsSubtitle");
 if (subtitleEl) {
-  subtitleEl.textContent = t("optionsSubtitle", [BOOKMARK_FOLDER_TITLE]);
+  subtitleEl.textContent = t("optionsSubtitle");
 }
 
 const exportBtn = document.getElementById("exportBtn");
@@ -17,79 +17,90 @@ function showStatus(message, isError = false) {
   statusEl.classList.add(isError ? "error" : "ok");
 }
 
-function serializeNodes(nodes) {
-  const result = [];
-  let count = 0;
-
+function flattenBookmarkNodes(nodes, out = []) {
   for (const node of nodes || []) {
-    if (node.url) {
-      result.push({ title: node.title || "", url: node.url });
-      count += 1;
-    } else if (Array.isArray(node.children)) {
-      const nested = serializeNodes(node.children);
-      result.push({ title: node.title || "", children: nested.items });
-      count += nested.count;
-    }
-  }
-
-  return { items: result, count };
-}
-
-function collectUrlKeys(nodes, seen = new Set()) {
-  for (const node of nodes || []) {
-    if (node.url) {
-      const key = urlKey(node.url);
-      if (key) seen.add(key);
-    } else if (Array.isArray(node.children)) {
-      collectUrlKeys(node.children, seen);
-    }
-  }
-  return seen;
-}
-
-async function importNodes(parentId, items, seen, stats) {
-  for (const item of items) {
-    if (!item || typeof item !== "object") continue;
-
-    if (typeof item.url === "string" && item.url.trim()) {
-      const key = urlKey(item.url);
-      if (!key || seen.has(key)) {
-        stats.skipped += 1;
-        continue;
-      }
-
-      try {
-        await chrome.bookmarks.create({
-          parentId,
-          title: (item.title && String(item.title).trim()) || item.url.trim(),
-          url: item.url.trim()
-        });
-        seen.add(key);
-        stats.added += 1;
-      } catch {
-        stats.skipped += 1;
-      }
-    } else if (Array.isArray(item.children)) {
-      const folder = await chrome.bookmarks.create({
-        parentId,
-        title: (item.title && String(item.title).trim()) || "Folder"
+    if (!node || typeof node !== "object") continue;
+    if (typeof node.url === "string" && node.url.trim()) {
+      out.push({
+        name: (node.title && String(node.title).trim()) || node.url.trim(),
+        url: node.url.trim()
       });
-      await importNodes(folder.id, item.children, seen, stats);
+    } else if (Array.isArray(node.children)) {
+      flattenBookmarkNodes(node.children, out);
     }
+  }
+  return out;
+}
+
+function normalizeValidHttpUrl(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
+
+async function getOptionalBookmarkFolderItems() {
+  if (!chrome?.bookmarks) return [];
+  try {
+    const { bookmarkFolderId } = await chrome.storage.local.get("bookmarkFolderId");
+    let folderId = null;
+
+    if (bookmarkFolderId) {
+      try {
+        const [existing] = await chrome.bookmarks.get(bookmarkFolderId);
+        if (existing && !existing.url) folderId = existing.id;
+      } catch {}
+    }
+
+    if (!folderId) {
+      const matches = await chrome.bookmarks.search({ title: BOOKMARK_FOLDER_TITLE });
+      const folder = matches.find((n) => !n.url);
+      if (folder) folderId = folder.id;
+    }
+
+    if (!folderId) return [];
+    const [tree] = await chrome.bookmarks.getSubTree(folderId);
+    return flattenBookmarkNodes(tree?.children || []);
+  } catch {
+    return [];
   }
 }
 
 exportBtn.addEventListener("click", async () => {
   try {
-    const folderId = await getOrCreateBookmarkFolder();
-    const [tree] = await chrome.bookmarks.getSubTree(folderId);
-    const { items, count } = serializeNodes(tree?.children || []);
+    const { shortcuts = [], shortcutOrder = [] } = await chrome.storage.local.get([
+      "shortcuts",
+      "shortcutOrder"
+    ]);
+
+    const folderItems = await getOptionalBookmarkFolderItems();
+    const seen = new Set();
+    const merged = [];
+
+    for (const item of [...(Array.isArray(shortcuts) ? shortcuts : []), ...folderItems]) {
+      const url = normalizeValidHttpUrl(item?.url);
+      const key = urlKey(url);
+      if (!url || !key || seen.has(key)) continue;
+      seen.add(key);
+      merged.push({
+        name: String(item?.name || item?.title || "").trim() || url,
+        url
+      });
+    }
+
+    const ordered = applySavedOrder(merged, shortcutOrder);
+    const orderedKeys = ordered.map((item) => urlKey(item.url)).filter(Boolean);
 
     const payload = {
-      version: 1,
-      folderTitle: BOOKMARK_FOLDER_TITLE,
+      version: 2,
       exportedAt: new Date().toISOString(),
-      bookmarks: items
+      shortcuts: ordered,
+      shortcutOrder: orderedKeys
     };
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -98,13 +109,13 @@ exportBtn.addEventListener("click", async () => {
     const blobUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = blobUrl;
-    link.download = "newtab-bookmarks-backup.json";
+    link.download = "your-shortcuts-backup.json";
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(blobUrl);
 
-    showStatus(t("exportSuccess", [String(count)]));
+    showStatus(t("exportSuccess", [String(ordered.length)]));
   } catch (err) {
     showStatus(t("exportError", [err?.message || String(err)]), true);
   }
@@ -120,27 +131,72 @@ importFile.addEventListener("change", async (e) => {
 
   try {
     const parsed = JSON.parse(await file.text());
-    if (!parsed || !Array.isArray(parsed.bookmarks)) {
+    let rawIncoming = null;
+
+    if (parsed && Array.isArray(parsed.shortcuts)) {
+      rawIncoming = parsed.shortcuts;
+    } else if (parsed && Array.isArray(parsed.bookmarks)) {
+      rawIncoming = flattenBookmarkNodes(parsed.bookmarks);
+    }
+
+    if (!rawIncoming) {
       showStatus(t("importInvalidFormat"), true);
       return;
     }
 
-    const folderId = await getOrCreateBookmarkFolder();
     const replace = Boolean(replaceExisting.checked);
+    const stored = await chrome.storage.local.get(["shortcuts", "shortcutOrder"]);
 
-    if (replace) {
-      const existingChildren = await chrome.bookmarks.getChildren(folderId);
-      for (const child of existingChildren) {
-        await chrome.bookmarks.removeTree(child.id);
+    const nextShortcuts = replace
+      ? []
+      : (Array.isArray(stored.shortcuts) ? stored.shortcuts : []).map((item) => ({
+          ...item,
+          source: "manual"
+        }));
+
+    const seen = new Set(nextShortcuts.map((item) => urlKey(item.url)).filter(Boolean));
+    const nextOrder = replace
+      ? []
+      : Array.isArray(stored.shortcutOrder)
+        ? [...stored.shortcutOrder]
+        : [];
+
+    let added = 0;
+    let skipped = 0;
+
+    for (const entry of rawIncoming) {
+      const url = normalizeValidHttpUrl(entry?.url);
+      const key = urlKey(url);
+      if (!url || !key || seen.has(key)) {
+        skipped += 1;
+        continue;
       }
+
+      const name = String(entry?.name || entry?.title || "").trim() || new URL(url).hostname;
+      nextShortcuts.push({
+        id: `man_${Date.now()}_${added}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        url,
+        source: "manual"
+      });
+      seen.add(key);
+      if (!nextOrder.includes(key)) {
+        nextOrder.push(key);
+      }
+      added += 1;
     }
 
-    const [tree] = await chrome.bookmarks.getSubTree(folderId);
-    const seen = replace ? new Set() : collectUrlKeys(tree?.children || []);
-    const stats = { added: 0, skipped: 0 };
+    const finalOrder =
+      replace && Array.isArray(parsed.shortcutOrder) && parsed.shortcutOrder.length > 0
+        ? parsed.shortcutOrder
+        : nextOrder;
 
-    await importNodes(folderId, parsed.bookmarks, seen, stats);
-    showStatus(t("importSuccess", [String(stats.added), String(stats.skipped)]));
+    await chrome.storage.local.set({
+      shortcuts: nextShortcuts,
+      shortcutOrder: finalOrder
+    });
+
+    showStatus(t("importSuccess", [String(added), String(skipped)]));
   } catch (err) {
     showStatus(t("importError", [err?.message || String(err)]), true);
   } finally {

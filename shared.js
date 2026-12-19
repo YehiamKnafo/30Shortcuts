@@ -4,6 +4,18 @@ function urlKey(url) {
   return String(url || "").trim().replace(/\/+$/, "").toLowerCase();
 }
 
+function applySavedOrder(items, order) {
+  if (!Array.isArray(order) || order.length === 0) return items;
+  const rank = new Map(order.map((key, idx) => [key, idx]));
+
+  return [...items].sort((a, b) => {
+    const ra = rank.has(urlKey(a?.url)) ? rank.get(urlKey(a?.url)) : Number.MAX_SAFE_INTEGER;
+    const rb = rank.has(urlKey(b?.url)) ? rank.get(urlKey(b?.url)) : Number.MAX_SAFE_INTEGER;
+    if (ra !== rb) return ra - rb;
+    return 0;
+  });
+}
+
 function t(key, substitutions) {
   if (typeof chrome !== "undefined" && chrome.i18n && chrome.i18n.getMessage) {
     return chrome.i18n.getMessage(key, substitutions) || "";
