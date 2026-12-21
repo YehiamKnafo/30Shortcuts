@@ -44,6 +44,40 @@ function normalizeValidHttpUrl(raw) {
   }
 }
 
+function normalizeBookmarkUrl(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  try {
+    const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const parsed = new URL(candidate);
+    if (parsed.protocol === "javascript:" || parsed.protocol === "data:") {
+      return "";
+    }
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
+
+function sanitizeBookmarkEntries(entries) {
+  if (!Array.isArray(entries)) return [];
+  const seenUrls = new Set();
+  const list = [];
+  for (const bm of entries) {
+    const bmUrl = normalizeBookmarkUrl(bm?.url);
+    const key = urlKey(bmUrl);
+    if (!bmUrl || !key || seenUrls.has(key)) continue;
+    seenUrls.add(key);
+    list.push({
+      title: String(bm?.title || bm?.name || "").trim() || bmUrl,
+      url: bmUrl
+    });
+  }
+  return list;
+}
+
 exportBtn.addEventListener("click", async () => {
   try {
     const { shortcuts = [], shortcutOrder = [] } = await chrome.storage.local.get([
@@ -54,7 +88,25 @@ exportBtn.addEventListener("click", async () => {
     const seen = new Set();
     const merged = [];
 
-    for (const item of Array.isArray(shortcuts) ? shortcuts : []) {
+    for (let i = 0; i < (Array.isArray(shortcuts) ? shortcuts.length : 0); i++) {
+      const item = shortcuts[i];
+      if (item?.type === "bookmarks") {
+        const id = String(item?.id || "").trim() || `bm_export_${i}`;
+        const groupItem = {
+          id,
+          type: "bookmarks",
+          name: String(item?.name || "").trim() || "Bookmarks",
+          ...(item?.bookmarkFolderId ? { bookmarkFolderId: String(item.bookmarkFolderId) } : {}),
+          ...(item?.syncDisabled ? { syncDisabled: true } : {}),
+          bookmarks: sanitizeBookmarkEntries(item.bookmarks)
+        };
+        const key = getItemKey(groupItem);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        merged.push(groupItem);
+        continue;
+      }
+
       const url = normalizeValidHttpUrl(item?.url);
       const key = urlKey(url);
       if (!url || !key || seen.has(key)) continue;
@@ -66,7 +118,7 @@ exportBtn.addEventListener("click", async () => {
     }
 
     const ordered = applySavedOrder(merged, shortcutOrder);
-    const orderedKeys = ordered.map((item) => urlKey(item.url)).filter(Boolean);
+    const orderedKeys = ordered.map((item) => getItemKey(item)).filter(Boolean);
 
     const payload = {
       version: 2,
@@ -126,7 +178,7 @@ importFile.addEventListener("change", async (e) => {
           source: "manual"
         }));
 
-    const seen = new Set(nextShortcuts.map((item) => urlKey(item.url)).filter(Boolean));
+    const seen = new Set(nextShortcuts.map((item) => getItemKey(item)).filter(Boolean));
     const nextOrder = replace
       ? []
       : Array.isArray(stored.shortcutOrder)
@@ -136,7 +188,35 @@ importFile.addEventListener("change", async (e) => {
     let added = 0;
     let skipped = 0;
 
-    for (const entry of rawIncoming) {
+    for (const entry of parsed.shortcuts) {
+      if (entry?.type === "bookmarks") {
+        const id =
+          String(entry?.id || "").trim() ||
+          `bm_${Date.now()}_${added}_${Math.random().toString(36).slice(2, 6)}`;
+        const key = `bm:${id}`;
+        if (seen.has(key)) {
+          skipped += 1;
+          continue;
+        }
+        const syncDisabled = Boolean(entry?.syncDisabled);
+        nextShortcuts.push({
+          id,
+          type: "bookmarks",
+          name: String(entry?.name || "").trim() || "Bookmarks",
+          ...(!syncDisabled && entry?.bookmarkFolderId
+            ? { bookmarkFolderId: String(entry.bookmarkFolderId) }
+            : {}),
+          ...(syncDisabled ? { syncDisabled: true } : {}),
+          bookmarks: sanitizeBookmarkEntries(entry.bookmarks)
+        });
+        seen.add(key);
+        if (!nextOrder.includes(key)) {
+          nextOrder.push(key);
+        }
+        added += 1;
+        continue;
+      }
+
       const url = normalizeValidHttpUrl(entry?.url);
       const key = urlKey(url);
       if (!url || !key || seen.has(key)) {
@@ -158,9 +238,13 @@ importFile.addEventListener("change", async (e) => {
       added += 1;
     }
 
+    const validKeySet = new Set(nextShortcuts.map((item) => getItemKey(item)).filter(Boolean));
     const finalOrder =
       replace && Array.isArray(parsed.shortcutOrder) && parsed.shortcutOrder.length > 0
-        ? parsed.shortcutOrder
+        ? [
+            ...parsed.shortcutOrder.filter((k) => validKeySet.has(k)),
+            ...nextOrder.filter((k) => !parsed.shortcutOrder.includes(k))
+          ]
         : nextOrder;
 
     await chrome.storage.local.set({

@@ -67,6 +67,122 @@
     "message": "שמור",
     "description": "Save shortcut button"
   },
+  "shortcutTypeWebsite": {
+    "message": "אתר",
+    "description": "Tab label for adding a website shortcut"
+  },
+  "shortcutTypeBookmarks": {
+    "message": "סימניות",
+    "description": "Tab label for adding a bookmarks shortcut"
+  },
+  "defaultBookmarksName": {
+    "message": "סימניות",
+    "description": "Default title for a bookmarks shortcut"
+  },
+  "bookmarksNamePlaceholder": {
+    "message": "למשל: סימניות",
+    "description": "Placeholder for bookmarks shortcut name"
+  },
+  "searchBookmarksPlaceholder": {
+    "message": "חיפוש בסימניות Chrome...",
+    "description": "Placeholder for searching Chrome bookmarks"
+  },
+  "allBookmarksFolders": {
+    "message": "כל הסימניות",
+    "description": "Option to show all bookmark folders"
+  },
+  "selectFolderBtn": {
+    "message": "בחר הכל",
+    "description": "Button to select all filtered bookmarks"
+  },
+  "clearSelectionBtn": {
+    "message": "נקה",
+    "description": "Button to clear selected bookmarks"
+  },
+  "selectedBookmarksCount": {
+    "message": "שמורות: $COUNT$",
+    "description": "Count of saved bookmarks in the group",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "bookmarkTitlePlaceholder": {
+    "message": "שם הסימנייה",
+    "description": "Placeholder for adding or editing a bookmark item title"
+  },
+  "addBookmarkItemBtn": {
+    "message": "הוסף",
+    "description": "Button to add a bookmark item to the group"
+  },
+  "pickFromChromeBookmarks": {
+    "message": "הוסף מסימניות Chrome",
+    "description": "Collapsible summary to pick bookmarks from Chrome bookmarks"
+  },
+  "noBookmarksFound": {
+    "message": "לא נמצאו סימניות תואמות.",
+    "description": "Message when no Chrome bookmarks match"
+  },
+  "savedInShortcutLabel": {
+    "message": "שמור",
+    "description": "Fallback label for bookmarks saved in the shortcut"
+  },
+  "showBookmarksTooltip": {
+    "message": "הצג סימניות שמורות",
+    "description": "Tooltip for the bookmarks arrow button"
+  },
+  "noSavedBookmarks": {
+    "message": "עדיין לא נשמרו סימניות.",
+    "description": "Empty state inside the saved bookmarks popover"
+  },
+  "addBookmarksLink": {
+    "message": "הוסף סימניות",
+    "description": "Button inside empty popover to edit saved bookmarks"
+  },
+  "createBookmarkGroupTitle": {
+    "message": "יצירת סימנייה",
+    "description": "Modal title when stacking two shortcuts into a bookmark group"
+  },
+  "addToBookmarkGroupTitle": {
+    "message": "הוספה לסימנייה",
+    "description": "Modal title when dropping a shortcut onto an existing bookmark group"
+  },
+  "syncChromeFolderLabel": {
+    "message": "סנכרון עם תיקיית Chrome",
+    "description": "Label for selecting which Chrome bookmark folder to sync with"
+  },
+  "createSyncedFolderOption": {
+    "message": "צור תיקייה מסונכרנת חדשה ב-Chrome",
+    "description": "Option to create a new synced folder in Chrome bookmarks"
+  },
+  "noSyncFolderOption": {
+    "message": "ללא סנכרון (דף הקיצורים בלבד)",
+    "description": "Option to disable Chrome bookmarks folder sync"
+  },
+  "removeFromPageBtn": {
+    "message": "הסר מהדף",
+    "description": "Remove bookmark shortcut from the New Tab page only"
+  },
+  "deleteEverywhereBtn": {
+    "message": "מחק + סימניות",
+    "description": "Remove bookmark shortcut from page and delete the synced Chrome bookmarks folder"
+  },
+  "bookmarksPermissionHint": {
+    "message": "הרשאת הסימניות עדיין לא פעילה. יש לטעון מחדש את התוסף ב-chrome://extensions.",
+    "description": "Message shown when chrome.bookmarks API is unavailable until extension reload"
+  },
+  "moreBookmarksHint": {
+    "message": "עוד $COUNT$ סימניות — חפש או בחר תיקייה כדי לצמצם את הרשימה.",
+    "description": "Hint when more bookmarks match than the picker renders at once",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
   "optionsTitle": {
     "message": "גיבוי ושחזור קיצורים",
     "description": "Options page title and main heading"

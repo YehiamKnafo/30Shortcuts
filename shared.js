@@ -2,13 +2,22 @@ function urlKey(url) {
   return String(url || "").trim().replace(/\/+$/, "").toLowerCase();
 }
 
+function getItemKey(item) {
+  if (item?.type === "bookmarks") {
+    return item.id ? `bm:${item.id}` : "";
+  }
+  return urlKey(item?.url);
+}
+
 function applySavedOrder(items, order) {
   if (!Array.isArray(order) || order.length === 0) return items;
   const rank = new Map(order.map((key, idx) => [key, idx]));
 
   return [...items].sort((a, b) => {
-    const ra = rank.has(urlKey(a?.url)) ? rank.get(urlKey(a?.url)) : Number.MAX_SAFE_INTEGER;
-    const rb = rank.has(urlKey(b?.url)) ? rank.get(urlKey(b?.url)) : Number.MAX_SAFE_INTEGER;
+    const ka = getItemKey(a);
+    const kb = getItemKey(b);
+    const ra = rank.has(ka) ? rank.get(ka) : Number.MAX_SAFE_INTEGER;
+    const rb = rank.has(kb) ? rank.get(kb) : Number.MAX_SAFE_INTEGER;
     if (ra !== rb) return ra - rb;
     return 0;
   });

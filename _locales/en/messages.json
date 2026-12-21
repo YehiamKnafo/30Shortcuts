@@ -67,6 +67,122 @@
     "message": "Save",
     "description": "Save shortcut button"
   },
+  "shortcutTypeWebsite": {
+    "message": "Website",
+    "description": "Tab label for adding a website shortcut"
+  },
+  "shortcutTypeBookmarks": {
+    "message": "Bookmarks",
+    "description": "Tab label for adding a bookmarks shortcut"
+  },
+  "defaultBookmarksName": {
+    "message": "Bookmarks",
+    "description": "Default title for a bookmarks shortcut"
+  },
+  "bookmarksNamePlaceholder": {
+    "message": "e.g. Bookmarks",
+    "description": "Placeholder for bookmarks shortcut name"
+  },
+  "searchBookmarksPlaceholder": {
+    "message": "Search Chrome bookmarks...",
+    "description": "Placeholder for searching Chrome bookmarks"
+  },
+  "allBookmarksFolders": {
+    "message": "All bookmarks",
+    "description": "Option to show all bookmark folders"
+  },
+  "selectFolderBtn": {
+    "message": "Select all",
+    "description": "Button to select all filtered bookmarks"
+  },
+  "clearSelectionBtn": {
+    "message": "Clear",
+    "description": "Button to clear selected bookmarks"
+  },
+  "selectedBookmarksCount": {
+    "message": "Saved: $COUNT$",
+    "description": "Count of saved bookmarks in the group",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "bookmarkTitlePlaceholder": {
+    "message": "Bookmark name",
+    "description": "Placeholder for adding or editing a bookmark item title"
+  },
+  "addBookmarkItemBtn": {
+    "message": "Add",
+    "description": "Button to add a bookmark item to the group"
+  },
+  "pickFromChromeBookmarks": {
+    "message": "Add from Chrome bookmarks",
+    "description": "Collapsible summary to pick bookmarks from Chrome bookmarks"
+  },
+  "noBookmarksFound": {
+    "message": "No matching bookmarks found.",
+    "description": "Message when no Chrome bookmarks match"
+  },
+  "savedInShortcutLabel": {
+    "message": "Saved",
+    "description": "Fallback label for bookmarks saved in the shortcut"
+  },
+  "showBookmarksTooltip": {
+    "message": "Show saved bookmarks",
+    "description": "Tooltip for the bookmarks arrow button"
+  },
+  "noSavedBookmarks": {
+    "message": "No bookmarks saved yet.",
+    "description": "Empty state inside the saved bookmarks popover"
+  },
+  "addBookmarksLink": {
+    "message": "Add bookmarks",
+    "description": "Button inside empty popover to edit saved bookmarks"
+  },
+  "createBookmarkGroupTitle": {
+    "message": "Create bookmark",
+    "description": "Modal title when stacking two shortcuts into a bookmark group"
+  },
+  "addToBookmarkGroupTitle": {
+    "message": "Add to bookmark",
+    "description": "Modal title when dropping a shortcut onto an existing bookmark group"
+  },
+  "syncChromeFolderLabel": {
+    "message": "Sync with Chrome folder",
+    "description": "Label for selecting which Chrome bookmark folder to sync with"
+  },
+  "createSyncedFolderOption": {
+    "message": "Create new synced Chrome folder",
+    "description": "Option to create a new synced folder in Chrome bookmarks"
+  },
+  "noSyncFolderOption": {
+    "message": "Don't sync (shortcuts page only)",
+    "description": "Option to disable Chrome bookmarks folder sync"
+  },
+  "removeFromPageBtn": {
+    "message": "Remove from page",
+    "description": "Remove bookmark shortcut from the New Tab page only"
+  },
+  "deleteEverywhereBtn": {
+    "message": "Delete + bookmarks",
+    "description": "Remove bookmark shortcut from page and delete the synced Chrome bookmarks folder"
+  },
+  "bookmarksPermissionHint": {
+    "message": "Bookmarks permission is not active yet. Reload the extension in chrome://extensions.",
+    "description": "Message shown when chrome.bookmarks API is unavailable until extension reload"
+  },
+  "moreBookmarksHint": {
+    "message": "+$COUNT$ more bookmarks — search or pick a folder to narrow down.",
+    "description": "Hint when more bookmarks match than the picker renders at once",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
   "optionsTitle": {
     "message": "Shortcuts Backup & Restore",
     "description": "Options page title and main heading"

@@ -35,16 +35,55 @@
   <div class="modal-backdrop hidden" id="modalBackdrop">
     <div class="modal">
       <h3 id="modalTitle" data-i18n="addShortcutTitle">Add shortcut</h3>
+      <div class="shortcut-type-tabs" id="shortcutTypeTabs" role="tablist">
+        <button type="button" class="type-tab active" id="typeWebsiteBtn" data-type="website" data-i18n="shortcutTypeWebsite">Website</button>
+        <button type="button" class="type-tab" id="typeBookmarksBtn" data-type="bookmarks" data-i18n="shortcutTypeBookmarks">Bookmarks</button>
+      </div>
+      <div class="merge-preview hidden" id="mergePreview"></div>
       <label>
         <span data-i18n="shortcutNameLabel">Name</span>
         <input type="text" id="shortcutName" data-i18n-placeholder="shortcutNamePlaceholder" placeholder="e.g. YouTube" />
       </label>
-      <label>
+      <label id="urlFieldGroup">
         <span data-i18n="shortcutUrlLabel">URL</span>
         <input type="text" id="shortcutUrl" placeholder="https://youtube.com" dir="ltr" />
       </label>
+      <div class="bookmarks-picker hidden" id="bookmarksPickerGroup">
+        <label class="sync-folder-field">
+          <span data-i18n="syncChromeFolderLabel">Sync with Chrome folder</span>
+          <select id="syncBookmarkFolderSelect"></select>
+        </label>
+        <div class="saved-bookmarks-section">
+          <div class="bookmarks-picker-meta">
+            <span id="selectedBookmarksCount"></span>
+            <button type="button" class="text-link-btn hidden" id="clearSelectedBookmarksBtn" data-i18n="clearSelectionBtn">Clear</button>
+          </div>
+          <div class="saved-bookmarks-add-row">
+            <input type="text" id="addBookmarkTitleInput" data-i18n-placeholder="bookmarkTitlePlaceholder" placeholder="Bookmark name" />
+            <input type="text" id="addBookmarkUrlInput" placeholder="https://example.com" dir="ltr" />
+            <button type="button" class="btn-secondary btn-compact" id="addBookmarkItemBtn" data-i18n="addBookmarkItemBtn">Add</button>
+          </div>
+          <div class="saved-bookmarks-list" id="savedBookmarksList"></div>
+        </div>
+
+        <details class="chrome-bookmarks-details" id="chromeBookmarksDetails">
+          <summary class="chrome-bookmarks-summary" data-i18n="pickFromChromeBookmarks">Add from Chrome bookmarks</summary>
+          <div class="bookmarks-picker-controls">
+            <input type="search" id="bookmarkSearchInput" data-i18n-placeholder="searchBookmarksPlaceholder" placeholder="Search Chrome bookmarks..." />
+            <div class="bookmarks-folder-row">
+              <select id="bookmarkFolderFilter" aria-label="Bookmark folder"></select>
+              <button type="button" class="btn-secondary btn-compact" id="selectFolderBookmarksBtn" data-i18n="selectFolderBtn">Select all</button>
+            </div>
+          </div>
+          <div class="bookmarks-picker-list" id="bookmarksPickerList"></div>
+        </details>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-danger hidden" id="deleteBtn" data-i18n="deleteBtn">Remove</button>
+        <div class="bookmark-remove-actions hidden" id="bookmarkRemoveActions">
+          <button type="button" class="btn-danger btn-compact" id="removeShortcutOnlyBtn" data-i18n="removeFromPageBtn">Remove from page</button>
+          <button type="button" class="btn-danger-solid btn-compact" id="deleteEverywhereBtn" data-i18n="deleteEverywhereBtn">Delete + bookmarks</button>
+        </div>
         <div class="modal-right">
           <button type="button" class="btn-secondary" id="cancelBtn" data-i18n="cancelBtn">Cancel</button>
           <button type="button" class="btn-primary" id="saveBtn" data-i18n="saveBtn">Save</button>
@@ -52,6 +91,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Saved Bookmarks Popover -->
+  <div class="bookmarks-popover hidden" id="bookmarksPopover" role="menu"></div>
 
   <script src="shared.js"></script>
   <script src="newtab.js"></script>
