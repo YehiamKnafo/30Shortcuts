@@ -191,6 +191,67 @@ function positionBookmarksPopover(anchorEl) {
   bookmarksPopover.style.top = `${Math.round(top)}px`;
 }
 
+function moveBookmarkEntry(items, sourceKey, targetKey) {
+  const next = [...items];
+  const sourceIndex = next.findIndex((bm) => urlKey(bm?.url) === sourceKey);
+  const targetIndex = next.findIndex((bm) => urlKey(bm?.url) === targetKey);
+  if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return null;
+  const [moved] = next.splice(sourceIndex, 1);
+  next.splice(targetIndex, 0, moved);
+  return next;
+}
+
+function attachBookmarkReorderDrag(row, key, onReorder) {
+  row.draggable = true;
+  row.addEventListener("dragstart", (event) => {
+    event.stopPropagation();
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", key);
+    row.classList.add("bookmark-dragging");
+  });
+  row.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "move";
+    row.classList.add("bookmark-drag-over");
+  });
+  row.addEventListener("dragleave", (event) => {
+    if (!row.contains(event.relatedTarget)) row.classList.remove("bookmark-drag-over");
+  });
+  row.addEventListener("drop", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    row.classList.remove("bookmark-drag-over");
+    const sourceKey = event.dataTransfer.getData("text/plain");
+    if (sourceKey && sourceKey !== key) onReorder(sourceKey, key);
+  });
+  row.addEventListener("dragend", () => {
+    document.querySelectorAll(".bookmark-dragging, .bookmark-drag-over").forEach((el) => {
+      el.classList.remove("bookmark-dragging", "bookmark-drag-over");
+    });
+  });
+}
+
+async function saveBookmarkGroupOrder(index, bookmarks) {
+  const current = shortcuts[index];
+  if (current?.type !== "bookmarks") return;
+  const currentKey = getItemKey(current);
+  const manualIndex = manualShortcuts.findIndex((item) => getItemKey(item) === currentKey);
+  if (manualIndex < 0) return;
+
+  const synced = await syncGroupToChromeFolder(
+    { ...current, bookmarks },
+    { createIfMissing: false }
+  );
+  manualShortcuts[manualIndex] = synced;
+  await chrome.storage.local.set({ shortcuts: manualShortcuts });
+  await rebuildShortcutsGrid();
+  const tile = grid.children[index];
+  if (tile?.classList.contains("shortcut-bookmarks")) {
+    openBookmarksPopover(shortcuts[index], index, tile);
+  }
+}
+
 function openBookmarksPopover(item, index, anchorEl) {
   if (activePopoverAnchor && activePopoverAnchor !== anchorEl) {
     activePopoverAnchor.classList.remove("open");
@@ -233,10 +294,25 @@ function openBookmarksPopover(item, index, anchorEl) {
   } else {
     const list = document.createElement("div");
     list.className = "bookmarks-popover-list";
+    let didDrag = false;
     for (const bm of saved) {
       const link = document.createElement("a");
       link.className = "bookmark-popover-item";
       link.href = bm.url;
+      const key = urlKey(bm.url);
+      attachBookmarkReorderDrag(link, key, (sourceKey, targetKey) => {
+        didDrag = true;
+        const next = moveBookmarkEntry(saved, sourceKey, targetKey);
+        if (next) saveBookmarkGroupOrder(index, next);
+      });
+      link.addEventListener("dragstart", () => {
+        didDrag = true;
+      });
+      link.addEventListener("click", (event) => {
+        if (!didDrag) return;
+        event.preventDefault();
+        didDrag = false;
+      });
 
       const img = document.createElement("img");
       img.src = getFaviconUrl(bm.url);
@@ -1096,6 +1172,13 @@ function replaceBookmarkEntry(oldKey, newEntry) {
   selectedModalBookmarks = next;
 }
 
+function moveSavedBookmark(sourceKey, targetKey) {
+  const moved = moveBookmarkEntry(Array.from(selectedModalBookmarks.values()), sourceKey, targetKey);
+  if (!moved) return;
+  selectedModalBookmarks = new Map(moved.map((bm) => [urlKey(bm.url), bm]));
+  renderSavedBookmarksList();
+}
+
 function renderSavedBookmarksList() {
   savedBookmarksList.innerHTML = "";
   updateSelectedBookmarksMeta();
@@ -1108,7 +1191,8 @@ function renderSavedBookmarksList() {
     return;
   }
 
-  for (const [key, bm] of selectedModalBookmarks.entries()) {
+  const bookmarkEntries = Array.from(selectedModalBookmarks.entries());
+  for (const [key, bm] of bookmarkEntries) {
     if (editingBookmarkKey === key) {
       const editRow = document.createElement("div");
       editRow.className = "saved-bookmark-edit-row";
@@ -1181,6 +1265,7 @@ function renderSavedBookmarksList() {
 
     const row = document.createElement("div");
     row.className = "saved-bookmark-row";
+    attachBookmarkReorderDrag(row, key, moveSavedBookmark);
 
     const img = document.createElement("img");
     img.loading = "lazy";
@@ -1486,10 +1571,13 @@ clearSelectedBookmarksBtn.addEventListener("click", () => {
 });
 
 document.addEventListener("click", (e) => {
-  if (bookmarksPopover.classList.contains("hidden")) return;
-  if (bookmarksPopover.contains(e.target)) return;
-  if (e.target.closest(".shortcut-bookmarks")) return;
-  closeBookmarksPopover();
+  if (
+    !bookmarksPopover.classList.contains("hidden") &&
+    !bookmarksPopover.contains(e.target) &&
+    !e.target.closest(".shortcut-bookmarks")
+  ) {
+    closeBookmarksPopover();
+  }
 });
 
 document.addEventListener("keydown", (e) => {

@@ -595,6 +595,21 @@ body {
   text-decoration: none;
   color: var(--text-color);
   font-size: 13px;
+  cursor: grab;
+}
+
+.bookmark-popover-item:active,
+.saved-bookmark-row:active {
+  cursor: grabbing;
+}
+
+.bookmark-dragging {
+  opacity: 0.45;
+}
+
+.bookmark-drag-over {
+  outline: 2px solid var(--accent);
+  background: var(--accent-hover);
 }
 
 .bookmark-popover-item:hover {
@@ -761,6 +776,7 @@ body {
   gap: 8px;
   padding: 5px 6px;
   border-radius: 6px;
+  cursor: grab;
 }
 
 .saved-bookmark-row:hover {
