@@ -11,6 +11,18 @@
     "message": "כרטיסייה חדשה",
     "description": "Page title for the new tab page"
   },
+  "topBarAria": {
+    "message": "קישורים מהירים והגדרות",
+    "description": "ARIA label for the top bar"
+  },
+  "gmailLink": {
+    "message": "Gmail",
+    "description": "Link label for Gmail"
+  },
+  "settingsLabel": {
+    "message": "הגדרות התוסף",
+    "description": "Tooltip and ARIA label for the extension settings button"
+  },
   "brandTitle": {
     "message": "הקיצורים שלך",
     "description": "Main header title on the new tab page"

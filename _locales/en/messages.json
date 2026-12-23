@@ -11,6 +11,18 @@
     "message": "New Tab",
     "description": "Page title for the new tab page"
   },
+  "topBarAria": {
+    "message": "Quick links and settings",
+    "description": "ARIA label for the top bar"
+  },
+  "gmailLink": {
+    "message": "Gmail",
+    "description": "Link label for Gmail"
+  },
+  "settingsLabel": {
+    "message": "Extension settings",
+    "description": "Tooltip and ARIA label for the extension settings button"
+  },
   "brandTitle": {
     "message": "Shortcuts",
     "description": "Main header title on the new tab page"

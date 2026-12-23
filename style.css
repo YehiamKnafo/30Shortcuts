@@ -61,6 +61,49 @@ body {
   align-items: center;
   gap: 28px;
 }
+.top-bar {
+  position: fixed;
+  top: 24px;              /* moves down / up */
+  inset-inline-end: 137px; /* distance from left edge in Hebrew (RTL), right edge in English (LTR) */
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  z-index: 40;
+}
+.top-bar-link,
+.top-bar-icon-btn {
+  pointer-events: auto;
+}
+
+.top-bar-link {
+  color: var(--text-color);
+  font-size: 13px;
+  line-height: 24px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.top-bar-link:hover {
+  text-decoration: underline;
+}
+
+.top-bar-icon-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.top-bar-icon-btn:hover {
+  background: var(--tile-hover);
+  color: var(--text-color);
+}
 
 /* Brand Header */
 .brand-header {

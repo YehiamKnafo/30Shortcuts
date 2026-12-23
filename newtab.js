@@ -1929,3 +1929,11 @@ chrome.storage?.onChanged?.addListener((changes, areaName) => {
 document.getElementById("openNativeTabBtn")?.addEventListener("click", () => {
   window.open("https://www.google.com/", "_self");
 });
+
+document.getElementById("openOptionsBtn")?.addEventListener("click", () => {
+  if (chrome?.runtime?.openOptionsPage) {
+    chrome.runtime.openOptionsPage();
+  } else {
+    window.open("options.html", "_blank");
+  }
+});
