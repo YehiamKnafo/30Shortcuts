@@ -89,6 +89,77 @@ function createBookmarksIconSvg() {
   return svg;
 }
 
+const BOOKMARK_PREVIEW_ROWS = {
+  1: [1],
+  2: [2],
+  3: [1, 2],
+  4: [2, 2],
+  5: [2, 3],
+  6: [3, 3],
+  7: [2, 3, 2]
+};
+
+function getBookmarkInitial(bm) {
+  const label = String(bm?.title || "").trim();
+  if (label) return label[0].toUpperCase();
+  try {
+    const host = new URL(bm.url).hostname.replace(/^www\./i, "");
+    if (host) return host[0].toUpperCase();
+  } catch {
+    // Ignore invalid URL
+  }
+  return "•";
+}
+
+function createBookmarksPreviewIcon(bookmarks) {
+  const items = (Array.isArray(bookmarks) ? bookmarks : [])
+    .filter((bm) => bm?.url)
+    .slice(0, 7);
+
+  if (items.length === 0) {
+    return createBookmarksIconSvg();
+  }
+
+  const container = document.createElement("div");
+  container.className = `bookmarks-preview bookmarks-preview-${items.length}`;
+  container.setAttribute("aria-hidden", "true");
+
+  const rowCounts = BOOKMARK_PREVIEW_ROWS[items.length] || [2, 3, 2];
+  let cursor = 0;
+
+  for (const count of rowCounts) {
+    const row = document.createElement("div");
+    row.className = "bookmarks-preview-row";
+
+    for (let i = 0; i < count && cursor < items.length; i++) {
+      const bm = items[cursor++];
+      const tile = document.createElement("span");
+      tile.className = "bookmarks-preview-tile";
+
+      const src = getFaviconUrl(bm.url);
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.addEventListener("error", () => {
+          tile.textContent = getBookmarkInitial(bm);
+          tile.classList.add("fallback");
+        });
+        tile.appendChild(img);
+      } else {
+        tile.textContent = getBookmarkInitial(bm);
+        tile.classList.add("fallback");
+      }
+
+      row.appendChild(tile);
+    }
+
+    container.appendChild(row);
+  }
+
+  return container;
+}
+
 function closeBookmarksPopover() {
   if (activePopoverAnchor) {
     activePopoverAnchor.classList.remove("open");
@@ -432,7 +503,7 @@ function render() {
     const iconWrap = document.createElement("div");
     iconWrap.className = "shortcut-icon";
     if (isBookmarksGroup) {
-      iconWrap.appendChild(createBookmarksIconSvg());
+      iconWrap.appendChild(createBookmarksPreviewIcon(item.bookmarks));
     } else {
       const img = document.createElement("img");
       img.src = getFaviconUrl(item.url);
